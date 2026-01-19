@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <title>Mirror of the Mind</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --primary-light: #a29bfe;
+            --primary-dark: #4834d4;
+            --secondary: #fdcb6e;
+            --bg: #f0f3f7;
+            --text: #2d3436;
+            --text-light: #636e72;
+            --past: #ff7675;
+            --future: #74b9ff;
+            --now: #00b894;
+            --border: #dfe6e9;
+            --shadow: 0 10px 25px rgba(0,0,0,0.05);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; 
+            line-height: 1.6; 
+            color: var(--text); 
+            background-color: var(--bg); 
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container { 
+            max-width: 500px; 
+            margin: 0 auto;
+            padding-bottom: 40px;
+        }
+        
+        h1 { 
+            color: var(--primary); 
+            text-align: center; 
+            margin: 0 0 10px 0; 
+            font-size: 2.2rem; 
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+        
+        /* Name Entry Screen */
+        #nameScreen { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: var(--radius); 
+            box-shadow: var(--shadow); 
+            text-align: center; 
+            margin-top: 30px;
+        }
+        
+        .name-label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        #userNameInput { 
+            width: 100%; 
+            padding: 18px 20px; 
+            border: 2px solid var(--border); 
+            border-radius: 12px; 
+            font-size: 1.1rem; 
+            margin: 10px 0 25px 0; 
+            outline: none; 
+            transition: var(--transition);
+            background: #f8f9fa;
+            color: var(--text);
+        }
+        
+        #userNameInput:focus { 
+            border-color: var(--primary); 
+            background: white;
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+        
+        #userNameInput::placeholder {
+            color: #a0a0a0;
+            opacity: 0.7;
+        }
+        
+        /* Insight Box */
+        .insight { 
+            text-align: center; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #f0f3f7 100%);
+            padding: 22px; 
+            border-radius: var(--radius); 
+            font-size: 1.05rem; 
+            color: var(--text); 
+            margin-bottom: 30px; 
+            border-left: 5px solid var(--secondary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            line-height: 1.7;
+        }
+        
+        .highlight-name {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        /* Progress Container */
+        .progress-container { 
+            position: sticky; 
+            top: 15px; 
+            z-index: 100; 
+            background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(10px); 
+            padding: 18px; 
+            border-radius: 14px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+        
+        .progress-header {
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 12px; 
+            font-size: 0.95rem; 
+            font-weight: 700; 
+            color: var(--primary);
+        }
+        
+        .progress-bar { 
+            height: 10px; 
+            background: #e9ecef; 
+            border-radius: 5px; 
+            overflow: hidden; 
+        }
+        
+        #progressFill { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--primary-light), var(--primary)); 
+            width: 0%; 
+            transition: width 0.4s ease; 
+            border-radius: 5px;
+        }
+        
+        /* Question Cards */
+        .question-card { 
+            background: white; 
+            margin-bottom: 25px; 
+            padding: 25px; 
+            border-radius: var(--radius); 
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        
+        .question-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: 12px;
+            font-size: 0.95rem;
+        }
+        
+        .question-text { 
+            font-weight: 600; 
+            display: block; 
+            margin: 0 0 25px 0; 
+            font-size: 1.15rem; 
+            line-height: 1.5;
+            color: var(--text);
+        }
+        
+        .options-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 10px; 
+            margin-top: 10px;
+        }
+        
+        .option-item { 
+            position: relative;
+        }
+        
+        .option-item input { 
+            position: absolute; 
+            opacity: 0; 
+            width: 0; 
+            height: 0;
+        }
+        
+        .option-label { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 16px 0; 
+            background: #f8f9fa; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            color: var(--text-light); 
+            transition: var(--transition); 
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-size: 1.1rem;
+        }
+        
+        .option-item input:checked + .option-label { 
+            background: var(--primary); 
+            color: white; 
+            transform: translateY(-3px); 
+            box-shadow: 0 6px 12px rgba(108, 92, 231, 0.25);
+            border-color: var(--primary);
+        }
+        
+        .option-item input:focus-visible + .option-label {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        
+        /* Scale Labels */
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 0 5px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+        
+        /* Result Section */
+        #result { 
+            margin-top: 20px; 
+            padding: 30px; 
+            border-radius: var(--radius); 
+            display: none; 
+            background: white; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .greeting { 
+            font-size: 1.6rem; 
+            font-weight: 800; 
+            text-align: center; 
+            color: var(--primary); 
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        
+        .score-label {
+            text-align: center;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        .perc { 
+            font-size: 4.5rem; 
+            font-weight: 800; 
+            text-align: center; 
+            display: block; 
+            color: var(--primary); 
+            line-height: 1;
+            margin: 20px 0 30px 0;
+            text-shadow: 0 3px 10px rgba(108, 92, 231, 0.15);
+        }
+        
+        .feedback-box { 
+            margin: 25px 0; 
+            padding: 22px; 
+            border-left: 5px solid var(--primary); 
+            background: linear-gradient(to right, #f8f9fe, #ffffff); 
+            border-radius: 10px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .feedback-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        /* Breakdown Section */
+        .breakdown-section {
+            border-top: 1px solid var(--border); 
+            padding-top: 25px;
+            margin-top: 25px;
+        }
+        
+        .breakdown-title {
+            font-weight: 800; 
+            font-size: 1.1rem; 
+            margin-bottom: 20px; 
+            color: var(--text);
+        }
+        
+        .breakdown-item { 
+            margin-bottom: 20px;
+        }
+        
+        .breakdown-label { 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 0.95rem; 
+            font-weight: 700; 
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .mini-bar { 
+            height: 12px; 
+            background: #e9ecef; 
+            border-radius: 6px; 
+            overflow: hidden;
+        }
+        
+        .mini-fill { 
+            height: 100%; 
+            transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 6px;
+        }
+        
+        /* Quote Container */
+        .sai-quote-container { 
+            margin-top: 35px; 
+            padding: 28px; 
+            background: linear-gradient(135deg, #fffdf0 0%, #fff9e6 100%);
+            border: 2px solid #f9e8a0; 
+            border-radius: 14px; 
+            position: relative;
+        }
+        
+        .quote-icon {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            color: var(--text);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 2px solid white;
+        }
+        
+        .quote-text { 
+            font-size: 1.15rem; 
+            line-height: 1.7; 
+            color: #5d4037; 
+            text-align: center; 
+            font-style: italic; 
+            font-family: "Georgia", serif;
+            margin-bottom: 15px;
+        }
+        
+        .quote-author { 
+            display: block; 
+            text-align: center; 
+            margin-top: 10px; 
+            font-weight: 800; 
+            font-size: 0.9rem; 
+            color: #8d6e63; 
+            letter-spacing: 0.5px;
+        }
+        
+        /* Buttons */
+        .btn {
+            width: 100%; 
+            padding: 20px; 
+            color: white; 
+            border: none; 
+            border-radius: 14px; 
+            font-size: 1.15rem; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+            margin-top: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            box-shadow: 0 6px 15px rgba(108, 92, 231, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .save-btn { 
+            background: #00cec9;
+            box-shadow: 0 6px 15px rgba(0, 206, 201, 0.3);
+        }
+        
+        .save-btn:hover {
+            background: #00b4b0;
+            transform: translateY(-2px);
+        }
+        
+        .reset-btn { 
+            background: #b2bec3;
+            box-shadow: 0 6px 15px rgba(178, 190, 195, 0.3);
+        }
+        
+        .reset-btn:hover {
+            background: #a1acb1;
+            transform: translateY(-2px);
+        }
+        
+        .btn-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                padding-bottom: 20px;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .options-grid {
+                gap: 8px;
+            }
+            
+            .option-label {
+                padding: 14px 0;
+                font-size: 1rem;
+            }
+            
+            .perc {
+                font-size: 3.8rem;
+            }
+            
+            #result {
+                padding: 25px 20px;
+            }
+            
+            .btn {
+                padding: 18px;
+                font-size: 1.1rem;
+            }
+            
+            .quote-text {
+                font-size: 1.05rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .options-grid {
+                gap: 6px;
+            }
+            
+            .option-label {
+                padding: 12px 0;
+                font-size: 0.95rem;
+            }
+            
+            .question-number {
+                width: 28px;
+                height: 28px;
+                line-height: 28px;
+                font-size: 0.85rem;
+                margin-right: 10px;
+            }
+        }
+        
+        /* Print Styles */
+        @media print {
+            .reset-btn, .save-btn, .insight, h1, .progress-container, .btn-icon { 
+                display: none !important; 
+            }
+            body { 
+                background: white; 
+                padding: 0; 
+                font-size: 12pt;
+            }
+            #result { 
+                box-shadow: none; 
+                border: none; 
+                margin-top: 0; 
+                padding: 0;
+                display: block !important;
+            }
+            .container {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Name Entry Screen -->
+    <div id="nameScreen">
+        <h1>Mirror of the Mind</h1>
+        <p class="subtitle">Discover where your mental energy flows</p>
+        <label for="userNameInput" class="name-label">What's your name?</label>
+        <input type="text" id="userNameInput" placeholder="Type your name here..." autocomplete="off" autofocus>
+        <button type="button" class="btn btn-primary" onclick="startMirror()">
+            <span class="btn-icon">✨</span>
+            Begin Your Journey
+        </button>
+    </div>
+
+    <!-- Main Questionnaire Area -->
+    <div id="mirrorArea" style="display:none;">
+        <h1>Mirror of the Mind</h1>
+        <p class="subtitle">A journey to self-awareness</p>
+        
+        <div class="insight">
+            Be real with yourself, <span class="highlight-name" id="displayFirstName"></span>! 
+            This isn't for a grade. It's just a way to see where your brain spends most of its time. 
+            Answer as honestly as you can.
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <span>Your Progress</span>
+                <span id="progressText">0 of 25 answered</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Questions -->
+        <form id="quizForm">
+            <div id="qList"></div>
+            <button type="button" class="btn btn-primary" onclick="calc()">
+                <span class="btn-icon">📊</span>
+                See Your Results
+            </button>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div id="result">
+        <div class="greeting" id="finalGreeting"></div>
+        <div class="score-label">Your Presence Score</div>
+        <span id="pText" class="perc"></span>
+
+        <!-- Feedback -->
+        <div class="feedback-box" id="fBox">
+            <span class="feedback-title" id="feedbackTitle"></span>
+            <div id="feedbackDescription"></div>
+        </div>
+
+        <!-- Energy Breakdown -->
+        <div class="breakdown-section">
+            <div class="breakdown-title">Mental Energy Breakdown</div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">
+                    <span>🎯 Rear-View Driver (Past)</span>
+                    <span id="percA">0%</span>
+                </div>
+                <div class="mini-bar">
+                    <div id="fillA" class="mini-fill" style="background:var(--past); width:0%"></div>
+                </div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">
+                    <span>⏳ Cloud Chaser (Future)</span>
+                    <span id="percB">0%</span>
+                </div>
+                <div class="mini-bar">
+                    <div id="fillB" class="mini-fill" style="background:var(--future); width:0%"></div>
+                </div>
+            </div>
+            <div class="breakdown-item">
+                <div class="breakdown-label">
+                    <span>🌟 The Witness (Now)</span>
+                    <span id="percC">0%</span>
+                </div>
+                <div class="mini-bar">
+                    <div id="fillC" class="mini-fill" style="background:var(--now); width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inspirational Quote -->
+        <div class="sai-quote-container">
+            <div class="quote-icon">💭</div>
+            <span class="quote-text" id="saiQuoteText"></span>
+        </div>
+        
+        <!-- Action Buttons -->
+
+        <button type="button" class="btn reset-btn" onclick="location.reload()">
+            <span class="btn-icon">🔄</span>
+            Take it Again
+        </button>
+    </div>
+</div>
+
+<script>
+    let userName = "";
+    const qs = [
+        { q: "I keep thinking about old talks and wishing I said something else.", c: "A" },
+        { q: "I wish things were like 'the good old days' again.", c: "A" },
+        { q: "I am still sad or angry about a mistake I made a long time ago.", c: "A" },
+        { q: "I find it hard to forgive someone for what they did to me before.", c: "A" },
+        { q: "I often say 'If only...' when I think about my past.", c: "A" },
+        { q: "I feel 'heavy' because of things that happened yesterday or last year.", c: "A" },
+        { q: "I keep thinking about choices I made that I cannot change now.", c: "A" },
+        { q: "I look at old photos and feel like my best days are over.", c: "A" },
+        { q: "I worry about the next thing I have to do while I'm still busy with this one.", c: "B" },
+        { q: "I get nervous when I think about tests or big events next week.", c: "B" },
+        { q: "I think: 'I'll be happy only when I finish school or get what I want.'", c: "B" },
+        { q: "I rush through my work or chores just to get them finished quickly.", c: "B" },
+        { q: "I worry about 'What if' things that haven't even happened yet.", c: "B" },
+        { q: "My brain feels like a bunch of thoughts racing and I can't stop them.", c: "B" },
+        { q: "I feel annoyed if I am not busy or doing something every minute.", c: "B" },
+        { q: "I check my phone a lot because I am afraid of missing out on something.", c: "B" },
+        { q: "I feel calm and happy while doing simple things like eating or walking.", c: "C" },
+        { q: "When friends talk, I really listen to them instead of waiting to speak.", c: "C" },
+        { q: "I feel a sense of peace or 'lightness' in my heart during the day.", c: "C" },
+        { q: "I know my worries are like 'passing clouds'—they are not the real me.", c: "C" },
+        { q: "I remember to say a quick 'Thank you' to God while doing my work.", c: "C" },
+        { q: "I feel totally okay and at peace exactly where I am right now.", c: "C" },
+        { q: "I can watch my breath for a minute and feel very still.", c: "C" },
+        { q: "I notice small things like colors of trees or the sound of birds.", c: "C" },
+        { q: "I feel like God is right here with me in this very moment.", c: "C" }
+    ];
+	
+	function saveAsImage() {
+		// Show loading state
+		const saveBtn = document.querySelector('.save-btn');
+		const originalText = saveBtn.innerHTML;
+		saveBtn.innerHTML = '<span class="btn-icon">⏳</span>Creating Image...';
+		saveBtn.disabled = true;
+		
+		setTimeout(() => {
+			html2canvas(document.getElementById('result')).then(canvas => {
+				// Convert canvas to image
+				const image = canvas.toDataURL('image/png');
+				
+				// Create download link
+				const link = document.createElement('a');
+				link.href = image;
+				link.download = `mind-mirror-${userName}-${Date.now()}.png`;
+				document.body.appendChild(link);
+				link.click();
+				document.body.removeChild(link);
+				
+				// Restore button
+				saveBtn.innerHTML = originalText;
+				saveBtn.disabled = false;
+			}).catch(error => {
+				console.error('Error generating image:', error);
+				saveBtn.innerHTML = '<span class="btn-icon">❌</span>Failed, Try Again';
+				setTimeout(() => {
+					saveBtn.innerHTML = originalText;
+					saveBtn.disabled = false;
+				}, 2000);
+			});
+		}, 500);
+	}
+
+
+    function startMirror() {
+        userName = document.getElementById('userNameInput').value.trim();
+        if (userName === "") { 
+            alert("Please enter your name to begin."); 
+            document.getElementById('userNameInput').focus();
+            return; 
+        }
+        
+        document.getElementById('nameScreen').style.display = 'none';
+        document.getElementById('mirrorArea').style.display = 'block';
+        document.getElementById('displayFirstName').innerText = userName;
+        init();
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function init() {
+        const list = document.getElementById('qList');
+        // Shuffle questions
+        qs.sort(() => Math.random() - 0.5).forEach((item, i) => {
+            const d = document.createElement('div');
+            d.className = 'question-card';
+            d.innerHTML = `
+                <div style="margin-bottom: 10px;">
+                    <span class="question-number">${i + 1}</span>
+                    <span class="question-text">${item.q}</span>
+                </div>
+                <div class="options-grid">
+                    ${[1,2,3,4,5].map(n => `
+                        <div class="option-item">
+                            <input type="radio" id="q${i}_${n}" name="q${i}" value="${n}" data-c="${item.c}" onclick="updProg()">
+                            <label for="q${i}_${n}" class="option-label">${n}</label>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="scale-labels">
+                    <span>Rarely</span>
+                    <span>Always</span>
+                </div>
+            `;
+            list.appendChild(d);
+        });
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.getElementById('userNameInput').value.trim() !== '') {
+                startMirror();
+            }
+        });
+    }
+
+    function updProg() {
+        const ans = document.querySelectorAll('input[type="radio"]:checked').length;
+        const percent = (ans / 25 * 100);
+        document.getElementById('progressFill').style.width = percent + "%";
+        document.getElementById('progressText').innerText = `${ans} of 25 answered`;
+        
+        // Update progress text color when complete
+        if (ans === 25) {
+            document.getElementById('progressText').style.color = '#00b894';
+        }
+    }
+	
+	function calc() {
+		let s = { A: 0, B: 0, C: 0 };
+		const sel = document.querySelectorAll('input[type="radio"]:checked');
+		
+		if (sel.length < 25) {
+			alert("Please answer all questions!");
+			return;
+		}
+
+		// 1. Calculate Raw Totals
+		sel.forEach(r => s[r.getAttribute('data-c')] += parseInt(r.value));
+
+		// 2. Normalize raw scores to 0-100 scales
+		// Categories A & B (8 questions): Max 40, Min 8
+		// Category C (9 questions): Max 45, Min 9
+		const normA = ((s.A - 8) / (40 - 8)) * 100;
+		const normB = ((s.B - 8) / (40 - 8)) * 100;
+		const normC = ((s.C - 9) / (45 - 9)) * 100;
+
+		// 3. THE NOISE-REDUCED FORMULA
+		// We treat Past and Future as "Noise" that reduces the clarity of "Now"
+		const noise = (normA + normB) / 200; // Result is between 0 and 1
+		let finalPresenceScore = Math.round(normC * (1 - noise));
+
+		// Constrain score between 0 and 100
+		finalPresenceScore = Math.max(0, Math.min(100, finalPresenceScore));
+
+		// 4. Proportional Breakdown (Mental Energy Distribution)
+		const totalPoints = s.A + s.B + s.C;
+		const pA = Math.round(((s.A - 8) / (40 - 8)) * 100);
+		const pB = Math.round(((s.B - 8) / (40 - 8)) * 100);
+		const pC = Math.round(((s.C - 9) / (45 - 9)) * 100);
+		
+		const finalPA = Math.max(0, pA);
+		const finalPB = Math.max(0, pB);
+		const finalPC = Math.max(0, pC);
+
+		// 5. Update UI
+		document.getElementById('mirrorArea').style.display = 'none';
+		document.getElementById('result').style.display = 'block';
+		
+		document.getElementById('pText').innerText = finalPresenceScore + "%";
+		
+		// Update Breakdown Bars
+		document.getElementById('percA').innerText = finalPA + "%";
+		document.getElementById('fillA').style.width = finalPA + "%";
+
+		document.getElementById('percB').innerText = finalPB + "%";
+		document.getElementById('fillB').style.width = finalPB + "%";
+
+		document.getElementById('percC').innerText = finalPC + "%";
+		document.getElementById('fillC').style.width = finalPC + "%";
+	
+		// 6. Comprehensive Advice & Archetype Logic
+		let title = "", advice = "", quote = "", author = "Sathya Sai Baba";
+
+		if (normA > 60 && normB > 60) {
+			// SCENARIO: Both Past and Future are high (The Split Mind)
+			title = "The Split Mind";
+			advice = "You are currently being pulled in two opposite directions. Your energy is divided between 'what was' and 'what might be,' which explains why you may feel exhausted or overwhelmed. The secret is <strong>Grounding</strong>. Spend 5 minutes today simply noticing your five senses to pull your energy back to the center.";
+			quote = "The past is a cancelled check; the future is a promissory note. The present is the only cash you have in hand. Spend it wisely.";
+		} 
+		else if (normA > normB && normA > 60) {
+			// SCENARIO: Dominant Past (The Rear-View Driver)
+			title = "The Rear-View Driver";
+			advice = "Your mind is frequently visiting old conversations and 'if only' moments. While the past offers lessons, living there prevents you from seeing the beauty of today. Practice <strong>Forgiveness</strong>—not just for others, but for yourself—to lighten the luggage you're carrying.";
+			quote = "You're spending a lot of energy on 'Yesterday.' Swami says the past is like a dream—it's gone! Try to let go of that heavy luggage so you can enjoy today. What you have to do is not to commit the same mistakes again.";
+		} 
+		else if (normB > normA && normB > 60) {
+			// SCENARIO: Dominant Future (The Cloud Chaser)
+			title = "The Cloud Chaser";
+			advice = "You are living in a 'mountain of fog.' You feel that happiness is a destination you'll reach 'only when' something happens. To find peace, practice <strong>Trust</strong>. Do your best today, and leave the results to the Divine. You don't have to figure out the whole road to take the next step.";
+			quote = "You're living in 'Tomorrow.' This makes your mind race and feel anxious. Take a deep breath and remember: Swami's got your back. Just focus on right now. Do your duty in the present, and the future will take care of itself.";
+		} 
+		else if (finalPresenceScore > 75) {
+			// SCENARIO: High Presence (The Still Witness)
+			title = "The Still Witness";
+			advice = "You are experiencing a rare level of clarity. Your mind is like a still lake, reflecting things as they truly are. Your challenge now is to maintain this <strong>Awareness</strong> even when life gets busy or stressful. Share this peace with others through your listening.";
+			quote = "The present is the most important time. It is a product of the past and the seed for the future. Treat the present with love.";
+		} 
+		else {
+			// SCENARIO: Balanced but distracted
+			title = "The Navigating Mind";
+			advice = "You are doing well, but small distractions are nibbling at your peace. You are like a sailor watching the waves. Keep returning your focus to the <strong>Now</strong> whenever you notice your mind drifting. Consistency is your best friend.";
+			quote = "Watch your Thoughts, watch your Words, watch your Actions, watch your Character, watch your Heart.";
+		}
+
+		// 7. Inject into UI
+		document.getElementById('feedbackTitle').innerText = title;
+		document.getElementById('feedbackDescription').innerHTML = advice;
+		document.getElementById('saiQuoteText').innerText = `"${quote}"`;
+		
+		window.scrollTo({top: 0, behavior: 'smooth'});
+	}	
+</script>
+</body>
+</html>
